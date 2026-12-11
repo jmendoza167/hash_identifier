@@ -355,6 +355,14 @@ def test_crypt_prefixes_are_high_confidence(value):
     assert f"starts with {result.best.signature.name} prefix ${prefix}$" in result.best.reasons
 
 
+def test_a_user_name_with_dollar_signs_is_not_taken_for_a_prefix():
+    # The user name is the attacker's text: its escape codes must not be printed.
+    result = identify("$\x1b[31mx$::dom:08ca45b7d7ea58ee:88dcbe4446168966a153a0064958dac6:5c78")
+
+    assert result.best.signature.name == "NetNTLMv2"
+    assert result.best.reasons[0] == "has the user::domain:challenge:hmac:blob layout"
+
+
 def test_mysql_with_asterisk_is_high_confidence():
     result = identify(MYSQL41.example)
 

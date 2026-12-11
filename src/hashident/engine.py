@@ -71,8 +71,8 @@ ALSO_MATCHES_LIMIT = 3
 _HEX_RE = re.compile(r"[0-9a-fA-F]+")
 _HEX_PREFIX_RE = re.compile(r"(0[xX])([0-9a-fA-F]+)")
 
-# Modular crypt format identifiers whose first parameter is a cost factor.
-_MCF_COST_IDS = frozenset({"2a", "2b", "2y"})
+# These are followed by a two-digit cost factor.
+_BCRYPT_PREFIXES = frozenset({"$2a$", "$2b$", "$2y$"})
 
 _TIER_ORDER = {Tier.POSSIBLE: 0, Tier.LEAST_POSSIBLE: 1}
 
@@ -277,15 +277,12 @@ def _shape_reason(sig: Signature, value: str, specificity: _Specificity) -> str:
         return f"{len(value)} hexadecimal characters"
     if value.startswith("*") and _HEX_RE.fullmatch(value[1:]):
         return f"'*' followed by {len(value) - 1} hexadecimal characters"
-    if value.startswith("$") and value.count("$") >= 2:
-        parts = value.split("$")
-        reason = f"starts with {sig.name} prefix ${parts[1]}$"
-        if parts[1] in _MCF_COST_IDS and len(parts) > 2 and parts[2].isdigit():
-            reason += f" (cost {int(parts[2])})"
-        return reason
     if specificity is _Specificity.PREFIX:
+        # Name the declared prefix, never text from the input: it may hold
+        # anything, including terminal escape codes.
         prefix = next(p for p in sig.prefixes if value.startswith(p))
-        return f"starts with {sig.name} prefix {prefix}"
+        cost = f" (cost {int(value[4:6])})" if prefix in _BCRYPT_PREFIXES else ""
+        return f"starts with {sig.name} prefix {prefix}{cost}"
     if specificity is _Specificity.STRUCTURE:
         return f"has the {sig.structure} layout"
     return f"matches the {sig.name} format ({len(value)} characters)"
