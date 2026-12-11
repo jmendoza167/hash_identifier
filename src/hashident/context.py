@@ -21,7 +21,7 @@ are 20 points apart (see ``hashident.signatures``):
 
 from __future__ import annotations
 
-from hashident.models import Adjustment, Context, Signature
+from hashident.models import Context, Signature
 
 CONTEXT_BOOST = 50.0
 """Points added to a signature whose contexts include the hint."""
@@ -50,9 +50,11 @@ def parse_context(value: Context | str | None) -> Context | None:
         raise ValueError(f"Invalid context {value!r}; choose one of: {valid}") from None
 
 
-def context_adjustments(sig: Signature, context: Context | None) -> list[Adjustment]:
-    """The boost for ``sig`` under ``context``, if it fits; otherwise none."""
-    if context is None or context not in sig.contexts:
-        return []
-    reason = f"{_DESCRIPTIONS[context]} (--from {context.value})"
-    return [Adjustment(delta=CONTEXT_BOOST, reason=reason)]
+def context_boost(sig: Signature, context: Context | None) -> float:
+    """The points ``sig`` gains under ``context``."""
+    return CONTEXT_BOOST if context in sig.contexts else 0.0
+
+
+def context_reason(context: Context) -> str:
+    """Why a boosted signature gained its points."""
+    return f"{_DESCRIPTIONS[context]} (--from {context.value})"

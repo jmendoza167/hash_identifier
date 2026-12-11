@@ -9,8 +9,8 @@ Pipeline for one input:
    inside it (a hash pasted with a line break, or printed in groups), match
    again without that whitespace.
 3. Keep only the most specific kind of match (see below).
-4. Score each match: popularity, then any score adjustments
-   (currently the context hint, see ``hashident.context``).
+4. Score each match: popularity, plus the boost of a context hint
+   (see ``hashident.context``).
 5. Rank: POSSIBLE tier before LEAST_POSSIBLE, then score descending, then
    name, so output is deterministic.
 6. Label confidence and add reasons that depend on the other matches.
@@ -58,8 +58,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
 
-from hashident.context import context_adjustments, parse_context
-from hashident.models import Adjustment, Candidate, Confidence, Context, Result, Signature, Tier
+from hashident.context import context_boost, context_reason, parse_context
+from hashident.models import Candidate, Confidence, Context, Result, Signature, Tier
 from hashident.signatures import SIGNATURES
 
 WHITESPACE_REASON = "ignoring whitespace inside the input"
@@ -185,32 +185,23 @@ def _tier(sig: Signature, specificity: _Specificity) -> Tier:
 
 
 def _score(found: _Match, context: Context | None, whitespace_removed: bool) -> _Scored:
-    """Score one matching signature: popularity plus every adjustment."""
+    """Score one matching signature: popularity plus the context hint's boost."""
     sig, specificity, value = found.signature, found.specificity, found.value
-    score = float(sig.popularity)
+    boost = context_boost(sig, context)
     reasons = [_shape_reason(sig, value, specificity)]
     if found.ignored_prefix:
         reasons.append(HEX_PREFIX_REASON)
     if whitespace_removed:
         reasons.append(WHITESPACE_REASON)
-    for adj in _adjustments(sig, value, context):
-        score += adj.delta
-        reasons.append(adj.reason)
+    if context is not None and boost:
+        reasons.append(context_reason(context))
     return _Scored(
         signature=sig,
         tier=_tier(sig, specificity),
-        score=score,
+        score=float(sig.popularity) + boost,
         reasons=tuple(reasons),
         ignored_prefix=found.ignored_prefix,
     )
-
-
-def _adjustments(sig: Signature, value: str, context: Context | None) -> list[Adjustment]:
-    """Score adjustments for one candidate.
-
-    This is the single place where scores are changed beyond popularity.
-    """
-    return context_adjustments(sig, context)
 
 
 def _to_candidate(item: _Scored, ranked: Sequence[_Scored], value: str) -> Candidate:
