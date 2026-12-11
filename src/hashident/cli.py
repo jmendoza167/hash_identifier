@@ -180,8 +180,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         items = gather(args.hashes, args.file)
         if items is None:
-            if args.json or args.table:
-                # Formats meant for scripts and batches have no prompt.
+            if args.json or args.table or sys.stdin is None:
+                # Formats meant for scripts and batches have no prompt, and
+                # without a standard input there is nothing to prompt on.
                 parser.print_help()
                 return EXIT_ALL_MATCHED
             return _interactive(args)

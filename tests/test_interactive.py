@@ -49,6 +49,16 @@ def run(capsys, *argv):
     return code, capsys.readouterr().out
 
 
+def test_without_any_stdin_the_help_is_printed(capsys, monkeypatch):
+    # pythonw.exe, some service launchers and `hashident <&-` have no stdin.
+    monkeypatch.setattr(sys, "stdin", None)
+
+    code, out = run(capsys)
+
+    assert code == 0
+    assert out.startswith("usage: hashident")
+
+
 def test_no_arguments_on_a_terminal_starts_the_prompt(capsys, typed):
     prompts = typed(MD5.example, "")
 
