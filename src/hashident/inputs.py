@@ -134,19 +134,21 @@ def _decoded_lines(binary: BinaryIO) -> Iterator[str]:
             break
     decoder = codecs.getincrementaldecoder(encoding)(errors="replace")
 
-    pending = ""
+    pending: list[str] = []  # parts of a line whose end has not been read yet
     while True:
-        pending += decoder.decode(chunk)
-        *complete, pending = pending.split("\n")
-        yield from complete
+        first, *rest = decoder.decode(chunk).split("\n")
+        pending.append(first)
+        for part in rest:
+            yield "".join(pending)
+            pending = [part]
         # read1 returns what is available, so piped lines are not held back
         # until a whole chunk has arrived.
         chunk = binary.read1(_CHUNK_SIZE)
         if not chunk:
             break
-    pending += decoder.decode(b"", final=True)
-    if pending:
-        yield pending
+    pending.append(decoder.decode(b"", final=True))
+    if last := "".join(pending):
+        yield last
 
 
 def _cannot_read(source: str, exc: OSError) -> str:
