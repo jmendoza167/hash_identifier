@@ -284,7 +284,7 @@ class CompactTable:
 
     Call ``header()`` once, ``row()`` per value, then ``footer()``. Rows are
     independent of each other, so a caller can print each one as soon as it
-    is ready. ``row()`` also keeps the counts the footer and exit status use.
+    is ready. ``row()`` also keeps the counts the footer uses.
     """
 
     def __init__(self, positions: Positions, style: Styler = PLAIN) -> None:
@@ -294,17 +294,9 @@ class CompactTable:
         value_width = WIDTH - position_width - sum(_TAIL_WIDTHS) - 4 * len(_COLUMN_GAP)
         self._widths = (position_width, value_width, *_TAIL_WIDTHS)
         self._formats: Counter[str] = Counter()
-        self.unmatched = 0
+        self._unmatched = 0
         self._tip_contexts: set[Context] = set()
         self._tipped = 0
-
-    @property
-    def matched(self) -> int:
-        return sum(self._formats.values())
-
-    @property
-    def total(self) -> int:
-        return self.matched + self.unmatched
 
     def header(self) -> list[str]:
         names = (self._positions.value, *_COMPACT_HEADER)
@@ -330,7 +322,7 @@ class CompactTable:
         shown = shorten(printable(result.normalized), widths[1]) or "(empty)"
 
         if best is None:
-            self.unmatched += 1
+            self._unmatched += 1
             cells = (position, shown, NO_MATCH, "-", "-")
             paints: tuple[_Paint | None, ...] = (None, None, style.warning)
         else:
@@ -354,19 +346,20 @@ class CompactTable:
         style = self._style
         lines = [""]
         counts = [f"{n} {name}" for name, n in self._formats.most_common()]
-        if self.unmatched:
-            counts.append(f"{self.unmatched} {NO_MATCH}")
-        noun = "value" if self.total == 1 else "values"
+        if self._unmatched:
+            counts.append(f"{self._unmatched} {NO_MATCH}")
+        total = sum(self._formats.values()) + self._unmatched
+        noun = "value" if total == 1 else "values"
         text = ", ".join(c.replace(" ", _NBSP) for c in counts)
         lines += [
-            line.replace(_NBSP, " ") for line in wrap("", f"{self.total} {noun}: ", text)
+            line.replace(_NBSP, " ") for line in wrap("", f"{total} {noun}: ", text)
         ]
         if self._tip_contexts:
             names = [c.value for c in Context if c in self._tip_contexts]
             choices = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} or {names[-1]}"
             text = (
                 f"--from {choices} would change the top format for "
-                f"{self._tipped} of {self.total} {noun}."
+                f"{self._tipped} of {total} {noun}."
             )
             lines += [style.tip(line) for line in wrap("", "Tip: ", text)]
         lines.append(style.muted(COMPACT_NOTE))
