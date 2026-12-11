@@ -7,7 +7,7 @@ from hashident.engine import identify
 from hashident.models import Context
 from hashident.output import WIDTH, format_result
 from hashident.signatures import BCRYPT, MD5, SHA1, SIGNATURES
-from hashident.style import strip_ansi, visible_len
+from hashident.style import strip_ansi
 from hashident.tips import context_tips
 
 
@@ -126,7 +126,7 @@ def test_verbose_lines_fit_80_columns(capsys, context, color):
 
     assert ("\x1b[" in out) == (color == "always")
     for line in out.splitlines():
-        assert visible_len(line) <= WIDTH, strip_ansi(line)
+        assert len(strip_ansi(line)) <= WIDTH, strip_ansi(line)
 
 
 def test_help_documents_verbose(capsys):

@@ -20,7 +20,7 @@ from hashident.signatures import (
     SHA512CRYPT,
     SIGNATURES,
 )
-from hashident.style import ANSI, strip_ansi, visible_len
+from hashident.style import ANSI, strip_ansi
 from hashident.tips import ContextTip, context_tips
 
 NOTE = "Run hashident -v on a value to see its reasons and crack commands."
@@ -329,7 +329,7 @@ def test_compact_lines_fit_80_visible_columns(capsys, tmp_path, context, color):
 
     assert ("\x1b[" in out) == (color == "always")
     for line in out.splitlines():
-        assert visible_len(line) <= WIDTH, strip_ansi(line)
+        assert len(strip_ansi(line)) <= WIDTH, strip_ansi(line)
     assert strip_ansi(out).isascii()
 
 

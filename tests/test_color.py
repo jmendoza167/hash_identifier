@@ -12,7 +12,7 @@ from hashident.engine import identify
 from hashident.models import Context
 from hashident.output import format_result
 from hashident.signatures import MD5, SIGNATURES
-from hashident.style import ANSI, PLAIN, strip_ansi, visible_len
+from hashident.style import ANSI, PLAIN, strip_ansi
 from hashident.terminal import ENABLE_VIRTUAL_TERMINAL_PROCESSING, enable_windows_ansi, use_color
 from hashident.tips import context_tips
 
@@ -102,7 +102,7 @@ def test_colored_output_fits_80_visible_columns(capsys, sig, context):
 
     assert ESC in out
     for line in out.splitlines():
-        assert visible_len(line) <= 80, strip_ansi(line)
+        assert len(strip_ansi(line)) <= 80, strip_ansi(line)
 
 
 @pytest.mark.parametrize("sig", SIGNATURES, ids=lambda s: s.name)
