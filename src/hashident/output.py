@@ -27,7 +27,7 @@ from enum import Enum
 
 from hashident.commands import HASH_FILE, candidate_notes, crack_commands
 from hashident.inputs import ARGUMENT_SOURCE, InputItem
-from hashident.models import Candidate, Confidence, Context, Result
+from hashident.models import Candidate, Confidence, Context, Result, Signature
 from hashident.signatures import SIGNATURES
 from hashident.style import PLAIN, Styler
 from hashident.tips import ContextTip
@@ -102,9 +102,13 @@ def report_rule(item: InputItem) -> str:
 
     e.g. ``== line 7 =====...``; the path is left out so it always fits.
     """
-    kind = "arg" if item.source == ARGUMENT_SOURCE else "line"
-    label = f"== {kind} {item.position} "
+    label = f"== {_position(item)} "
     return label + "=" * max(WIDTH - len(label), 2)
+
+
+def _position(item: InputItem) -> str:
+    kind = "arg" if item.source == ARGUMENT_SOURCE else "line"
+    return f"{kind} {item.position}"
 
 
 def _label(name: str) -> str:
@@ -157,7 +161,7 @@ def _table(candidates: Sequence[Candidate], style: Styler) -> list[str]:
             str(rank),
             sig.name,
             c.confidence.name,
-            "-" if sig.hashcat_mode is None else str(sig.hashcat_mode),
+            _mode(sig),
             sig.john_format or "-",
         )
         paints = (
@@ -175,6 +179,10 @@ def _table(candidates: Sequence[Candidate], style: Styler) -> list[str]:
         _columns(["-" * w for w in widths], widths),
         *(_columns(cells, widths, paints) for cells, paints in rows),
     ]
+
+
+def _mode(sig: Signature) -> str:
+    return "-" if sig.hashcat_mode is None else str(sig.hashcat_mode)
 
 
 def _details(rank: int, cand: Candidate, value: str, style: Styler) -> list[str]:
@@ -308,7 +316,8 @@ class CompactTable:
     def row(self, item: InputItem, result: Result, tips: Sequence[ContextTip] = ()) -> str:
         """One table row for ``item``; ``tips`` feed the footer's tip line."""
         style = self._style
-        position = self._position(item)
+        mixed = self._positions is Positions.MIXED
+        position = _position(item) if mixed else str(item.position)
         best = result.best
         name = NO_MATCH if best is None else best.signature.name
         widths = list(self._widths)
@@ -328,8 +337,7 @@ class CompactTable:
         else:
             sig = best.signature
             self._formats[sig.name] += 1
-            mode = "-" if sig.hashcat_mode is None else str(sig.hashcat_mode)
-            cells = (position, shown, sig.name, best.confidence.name, mode)
+            cells = (position, shown, sig.name, best.confidence.name, _mode(sig))
             paints = (
                 None,
                 None,
@@ -364,9 +372,3 @@ class CompactTable:
             lines += [style.tip(line) for line in wrap("", "Tip: ", text)]
         lines.append(style.muted(COMPACT_NOTE))
         return lines
-
-    def _position(self, item: InputItem) -> str:
-        if self._positions is not Positions.MIXED:
-            return str(item.position)
-        kind = "arg" if item.source == ARGUMENT_SOURCE else "line"
-        return f"{kind} {item.position}"

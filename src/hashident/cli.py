@@ -93,7 +93,7 @@ class _Parser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
         self.print_usage(sys.stderr)
         text = textwrap.fill(f"{self.prog}: error: {message}", width=WIDTH, subsequent_indent="  ")
-        self.exit(2, text + "\n")
+        self.exit(EXIT_ERROR, text + "\n")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -205,7 +205,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(banner(style))
             print()
         if args.possible_only:
-            analysed = _possible_only(analysed)
+            analysed = ((item, _only_possible(result), tips) for item, result, tips in analysed)
         if args.table:
             _print_compact(analysed, CompactTable(_positions(args), style))
         else:
@@ -305,14 +305,9 @@ def _print_json(analysed: _Analysed) -> None:
 
 
 def _only_possible(result: Result) -> Result:
+    """``result`` without its least possible candidates (--possible-only)."""
     kept = tuple(cand for cand in result.candidates if cand.tier is Tier.POSSIBLE)
     return dataclasses.replace(result, candidates=kept)
-
-
-def _possible_only(analysed: _Analysed) -> _Analysed:
-    """Drop the least possible candidates from every result (--possible-only)."""
-    for item, result, tips in analysed:
-        yield item, _only_possible(result), tips
 
 
 def _print_blocks(analysed: _Analysed, render: _Render, *, several: bool) -> None:
