@@ -128,7 +128,7 @@ def test_input_cannot_inject_ansi_codes():
 
 def test_color_scheme(tiered_signatures):
     result = identify(MD5.example, signatures=tiered_signatures)
-    tips = context_tips(result, signatures=tiered_signatures)
+    tips = context_tips(result)
     text = format_result(result, tips, style=ANSI)
 
     assert "\x1b[1mMD5\x1b[0m" in text  # format name bold

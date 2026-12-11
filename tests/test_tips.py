@@ -48,6 +48,6 @@ def test_tips_are_computed_from_the_signatures():
     niche = _fake("Niche", 70, {Context.LINUX, Context.DB})
     sigs = [common, niche]
 
-    tips = context_tips(identify("xxx", signatures=sigs), signatures=sigs)
+    tips = context_tips(identify("xxx", signatures=sigs))
 
     assert tips == (ContextTip(Context.LINUX, niche), ContextTip(Context.DB, niche))

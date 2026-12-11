@@ -135,12 +135,17 @@ def identify(
         return result
 
     scored = [_score(match, hint, whitespace_removed) for match in matched]
-    scored.sort(key=lambda s: (_TIER_ORDER[s.tier], -s.score, s.signature.name))
+    scored.sort(key=lambda s: rank_key(s.signature, s.tier, s.score))
 
     candidates = tuple(_to_candidate(s, scored, value) for s in scored)
     return Result(
         raw=raw, candidates=candidates, context=hint, whitespace_removed=whitespace_removed
     )
+
+
+def rank_key(sig: Signature, tier: Tier, score: float) -> tuple[int, float, str]:
+    """The sort key that puts the best candidate first."""
+    return _TIER_ORDER[tier], -score, sig.name
 
 
 def _match(value: str, signatures: Sequence[Signature]) -> list[_Match]:
