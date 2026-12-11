@@ -79,6 +79,7 @@ EXIT_ALL_MATCHED = 0
 EXIT_NONE_MATCHED = 1
 EXIT_ERROR = 2
 EXIT_SOME_MATCHED = 3
+EXIT_INTERRUPTED = 130  # what a shell reports for a program ended by Ctrl+C
 EXIT_BROKEN_PIPE = 141  # what a shell reports for a program ended by SIGPIPE
 
 # Help and errors are always plain: argparse decides on its own color (3.14+)
@@ -211,6 +212,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _finish(tally)
     except InputError as exc:
         return _fail(parser, str(exc))
+    except KeyboardInterrupt:
+        return EXIT_INTERRUPTED
     except OSError as exc:
         if exc.errno not in (errno.EPIPE, errno.EINVAL):
             raise

@@ -80,6 +80,16 @@ def test_a_closed_output_pipe_ends_quietly(tmp_path):
     assert process.returncode == 141
 
 
+def test_ctrl_c_during_a_batch_ends_quietly(capsys, monkeypatch):
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("hashident.cli.identify", interrupted)
+
+    assert main(["8743b52063cd84097a65d1633f5c74f5"]) == 130
+    assert capsys.readouterr().err == ""
+
+
 # --- Step 9: --from -----------------------------------------------------------
 
 from hashident.models import Context  # noqa: E402
