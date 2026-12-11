@@ -15,12 +15,11 @@ a raw digest, so they are always least possible.
 from __future__ import annotations
 
 from hashident.models import Category, Charset, Signature, Strength, Tier
-from hashident.signatures._shared import COLON_FIELD, hex_chars
+from hashident.signatures._shared import COLON_FIELD, SALTED_ONCE, hex_chars
 
 _P, _L = Tier.POSSIBLE, Tier.LEAST_POSSIBLE
 _WEAK, _MODERATE = Strength.WEAK, Strength.MODERATE
 
-_SALTED_NOTE = "Salted, but one round of a fast hash: the salt stops lookup tables, not GPUs."
 _NESTED_NOTE = "Hashing twice adds almost nothing: still fast and unsalted."
 _KEYED_NOTE = "A keyed hash is as fast to guess as the hash inside it."
 
@@ -40,7 +39,7 @@ def _salted(
     example: str,
     *,
     strength: Strength,
-    note: str = _SALTED_NOTE,
+    note: str = SALTED_ONCE,
     hashcat: int | None = None,
     john: str | None = None,
     notes: tuple[str, ...] = (),

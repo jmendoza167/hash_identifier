@@ -8,12 +8,11 @@ case-sensitive.
 from __future__ import annotations
 
 from hashident.models import Category, Charset, Signature, Strength, Tier
-from hashident.signatures._shared import BASE64
+from hashident.signatures._shared import BASE64, SALTED_ONCE
 
 _WEAK, _MODERATE = Strength.WEAK, Strength.MODERATE
 
 _UNSALTED = "One unsalted round of a fast hash."
-_SALTED = "Salted, but one round of a fast hash: the salt stops lookup tables, not GPUs."
 
 
 def _ldap(
@@ -68,7 +67,7 @@ LDAP_SSHA = _ldap(
     encoded=_at_least(28),
     summary="salted SHA-1, nsldaps",
     strength=_WEAK,
-    note=_SALTED,
+    note=SALTED_ONCE,
     hashcat=111,
     john="salted-sha1",
 )
@@ -79,7 +78,7 @@ LDAP_SSHA256 = _ldap(
     encoded=_at_least(44),
     summary="salted SHA-256",
     strength=_MODERATE,
-    note=_SALTED,
+    note=SALTED_ONCE,
     hashcat=1411,
 )
 
@@ -92,7 +91,7 @@ LDAP_SSHA512 = _ldap(
     encoded=_at_least(88),
     summary="salted SHA-512",
     strength=_MODERATE,
-    note=_SALTED,
+    note=SALTED_ONCE,
     hashcat=1711,
     john="ssha512",
 )
@@ -112,7 +111,7 @@ LDAP_SMD5 = _ldap(
     encoded=_at_least(24),
     summary="salted MD5",
     strength=_WEAK,
-    note=_SALTED,
+    note=SALTED_ONCE,
 )
 
 SIGNATURES: tuple[Signature, ...] = (

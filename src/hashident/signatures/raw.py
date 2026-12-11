@@ -8,7 +8,7 @@ how the formats of one length are presented: see ``hashident.signatures``.
 from __future__ import annotations
 
 from hashident.models import Category, Charset, Context, Signature, Strength, Tier
-from hashident.signatures._shared import WEB_DB
+from hashident.signatures._shared import BASE64, WEB_DB
 
 _P, _L = Tier.POSSIBLE, Tier.LEAST_POSSIBLE
 _WEAK, _MODERATE = Strength.WEAK, Strength.MODERATE
@@ -608,7 +608,6 @@ STREEBOG512 = _raw(
 # The padding gives the digest size away: 22 characters and "==" are 16
 # bytes, 27 and "=" are 20, 43 and "=" are 32.
 
-_BASE64 = Charset.BASE64.char_class
 
 
 def _base64(name: str, characters: int, padding: str, example: str, strength: Strength, note: str):
@@ -616,7 +615,7 @@ def _base64(name: str, characters: int, padding: str, example: str, strength: St
         name=name,
         category=Category.RAW,
         tier=_P,
-        pattern=rf"{_BASE64}{{{characters}}}{padding}",
+        pattern=rf"{BASE64}{{{characters}}}{padding}",
         length=characters + len(padding),
         charset=Charset.BASE64,
         summary="the raw digest in base64",

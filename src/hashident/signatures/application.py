@@ -7,14 +7,21 @@ Databases are in ``databases`` and network devices and protocols in
 from __future__ import annotations
 
 from hashident.models import Category, Charset, Context, Signature, Strength, Tier
-from hashident.signatures._shared import B64, BASE64, COLON_FIELD, WEB, WINDOWS, hex_chars
+from hashident.signatures._shared import (
+    B64,
+    BASE64,
+    COLON_FIELD,
+    SALTED_ONCE,
+    WEB,
+    WINDOWS,
+    hex_chars,
+)
 from hashident.signatures.crypt import ARGON2, BCRYPT
 
 _P, _L = Tier.POSSIBLE, Tier.LEAST_POSSIBLE
 _WEAK, _MODERATE, _STRONG = Strength.WEAK, Strength.MODERATE, Strength.STRONG
 
 _PHPASS_NOTE = "Salted, with a few thousand MD5 rounds: slower than raw MD5, still GPU-friendly."
-_SALTED_ONCE = "Salted, but one round of a fast hash: the salt stops lookup tables, not GPUs."
 
 
 def _app(
@@ -119,7 +126,7 @@ JOOMLA = _app(
     structure="hash:salt",
     summary="md5($pass.$salt), before 2.5.18",
     strength=_WEAK,
-    note=_SALTED_ONCE,
+    note=SALTED_ONCE,
     hashcat=11,
     john="dynamic_1",
     notes=("For john, write it as '$dynamic_1$', the hash, '$', then the salt.",),
@@ -138,7 +145,7 @@ DJANGO_SHA1 = _app(
     prefixes=("sha1$",),
     summary="SHA-1(Django), sha1($salt.$pass)",
     strength=_WEAK,
-    note=_SALTED_ONCE,
+    note=SALTED_ONCE,
     hashcat=124,
     contexts=WEB,
 )
@@ -152,7 +159,7 @@ DJANGO_SHA256 = _app(
     prefixes=("sha256$",),
     summary="SHA-256(Django), sha256($salt.$pass)",
     strength=_MODERATE,
-    note=_SALTED_ONCE,
+    note=SALTED_ONCE,
     contexts=WEB,
 )
 
@@ -168,7 +175,7 @@ DJANGO_SHA384 = _app(
     prefixes=("sha384$",),
     summary="SHA-384(Django), sha384($salt.$pass)",
     strength=_MODERATE,
-    note=_SALTED_ONCE,
+    note=SALTED_ONCE,
     contexts=WEB,
 )
 
@@ -274,7 +281,7 @@ def _forum(name, salt, popularity, example, *, summary, hashcat, john) -> Signat
         structure="hash:salt",
         summary=summary,
         strength=_WEAK,
-        note=_SALTED_ONCE,
+        note=SALTED_ONCE,
         hashcat=hashcat,
         john=f"dynamic_{john}",
         notes=(f"For john, write it as '$dynamic_{john}$', the hash, '$', then the salt.",),

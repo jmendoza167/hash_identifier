@@ -9,12 +9,10 @@ from __future__ import annotations
 
 from hashident.models import Category, Charset, Signature, Strength, Tier
 from hashident.signatures import _examples
-from hashident.signatures._shared import BASE64, DB, hex_chars
+from hashident.signatures._shared import BASE64, DB, SALTED_ONCE, hex_chars
 
 _P = Tier.POSSIBLE
 _WEAK, _MODERATE, _STRONG = Strength.WEAK, Strength.MODERATE, Strength.STRONG
-
-_SALTED_ONCE = "Salted, but one round of a fast hash: the salt stops lookup tables, not GPUs."
 
 
 def _db(
@@ -116,7 +114,7 @@ MSSQL2005 = _db(
     prefixes=("0x0100",),
     summary="SQL Server 2005 and 2008",
     strength=_WEAK,
-    note=_SALTED_ONCE,
+    note=SALTED_ONCE,
     hashcat=132,
     john="mssql05",
 )
@@ -150,7 +148,7 @@ ORACLE11 = _db(
     structure="hash:salt",
     summary="the S: verifier, sha1($pass.$salt)",
     strength=_WEAK,
-    note=_SALTED_ONCE,
+    note=SALTED_ONCE,
     hashcat=112,
     john="oracle11",
     notes=(

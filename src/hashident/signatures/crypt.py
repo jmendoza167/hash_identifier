@@ -221,16 +221,18 @@ GOST_YESCRYPT = _crypt(
 # --- PBKDF2 ---------------------------------------------------------------------
 
 _PBKDF2_NOTE = "Salted PBKDF2 with a tunable iteration count."
-_AB64 = "[./0-9A-Za-z]"  # passlib's adapted base64: '.' for '+', no padding
 
 
 def _passlib(digest: str, tag: str, characters: int, example: str, hashcat: int, john=None):
-    """``$tag$rounds$salt$hash``, as Python's passlib writes PBKDF2."""
+    """``$tag$rounds$salt$hash``, as Python's passlib writes PBKDF2.
+
+    Its adapted base64 ('.' for '+', no padding) has the crypt alphabet.
+    """
     return _crypt(
         f"passlib PBKDF2-{digest}",
         60,
         example,
-        pattern=rf"\${tag}\$[0-9]+\${_AB64}+\${_AB64}{{{characters}}}",
+        pattern=rf"\${tag}\$[0-9]+\${B64}+\${B64}{{{characters}}}",
         prefixes=(f"${tag}$",),
         summary=f"${tag}$",
         strength=_STRONG,

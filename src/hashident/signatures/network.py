@@ -10,7 +10,7 @@ from collections.abc import Callable
 
 from hashident.models import Category, Charset, Context, Signature, Strength, Tier
 from hashident.signatures import _examples
-from hashident.signatures._shared import B64, COLON_FIELD, WINDOWS, hex_chars
+from hashident.signatures._shared import B64, WINDOWS
 
 _P = Tier.POSSIBLE
 _WEAK, _MODERATE, _STRONG = Strength.WEAK, Strength.MODERATE, Strength.STRONG
