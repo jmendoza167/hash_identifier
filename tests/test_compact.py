@@ -9,7 +9,7 @@ from hashident.cli import main
 from hashident.engine import identify
 from hashident.inputs import ARGUMENT_SOURCE, InputItem
 from hashident.models import Context
-from hashident.output import WIDTH, CompactTable, Positions, format_result
+from hashident.output import WIDTH, CompactTable, Positions
 from hashident.signatures import (
     BCRYPT,
     MD5,
@@ -20,18 +20,10 @@ from hashident.signatures import (
     SHA512CRYPT,
     SIGNATURES,
 )
-from hashident.style import ANSI, strip_ansi
-from hashident.tips import ContextTip, context_tips
+from hashident.style import strip_ansi
+from hashident.tips import ContextTip
 
 NOTE = "Run hashident -v on a value to see its reasons and crack commands."
-
-
-class FakeStdin(io.TextIOWrapper):
-    def __init__(self, data: bytes):
-        super().__init__(io.BytesIO(data), encoding="utf-8")
-
-    def isatty(self) -> bool:
-        return False
 
 
 def run(capsys, *argv):
@@ -137,7 +129,8 @@ def test_file_rows_show_line_numbers(capsys, tmp_path):
 
 
 def test_piped_stdin_rows_show_line_numbers(capsys, monkeypatch):
-    monkeypatch.setattr(sys, "stdin", FakeStdin(f"{MD5.example}\n{SHA1.example}\n".encode()))
+    data = io.BytesIO(f"{MD5.example}\n{SHA1.example}\n".encode())
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(data))
 
     _, out, _ = run(capsys)
 

@@ -4,12 +4,21 @@ import hashlib
 
 import pytest
 
+from hashident.models import Category, Charset
 from hashident.signatures import (
     MD5CRYPT,
     MYSQL41,
     SHA512CRYPT,
     SIGNATURES,
+    application,
+    checksums,
+    crypt,
+    databases,
     get_signature,
+    ldap,
+    network,
+    raw,
+    salted,
 )
 
 HEX32 = "8743b52063cd84097a65d1633f5c74f5"
@@ -223,18 +232,6 @@ def test_crypt_prefixes_do_not_cross_match():
 
 
 # --- Registry metadata: category, tier, shape ----------------------------------
-
-from hashident.models import Category, Charset, Tier  # noqa: E402
-from hashident.signatures import (  # noqa: E402
-    application,
-    checksums,
-    crypt,
-    databases,
-    ldap,
-    network,
-    raw,
-    salted,
-)
 
 
 @pytest.mark.parametrize(

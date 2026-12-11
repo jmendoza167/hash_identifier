@@ -7,6 +7,8 @@ import pytest
 
 from hashident import __version__
 from hashident.cli import main
+from hashident.models import Context
+from hashident.signatures import SIGNATURES
 
 
 def test_version_prints_package_version_and_exits_zero(capsys):
@@ -103,10 +105,7 @@ def test_everything_after_a_double_dash_is_a_hash(capsys):
     assert "HASH: -v" in capsys.readouterr().out
 
 
-# --- Step 9: --from -----------------------------------------------------------
-
-from hashident.models import Context  # noqa: E402
-from hashident.signatures import SIGNATURES  # noqa: E402
+# --- --from -------------------------------------------------------------------
 
 MD5_HASH = "8743b52063cd84097a65d1633f5c74f5"
 BCRYPT_HASH = "$2a$05$LhayLxezLhK1LhWvKxCyLOj0j1u.Kj0jZ0pEmm134uzrQlFvQJLF6"

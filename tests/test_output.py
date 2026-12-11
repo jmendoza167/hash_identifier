@@ -2,9 +2,9 @@
 
 import pytest
 
-from hashident.commands import crack_commands, tool_notes
+from hashident.commands import candidate_notes, crack_commands, tool_notes
 from hashident.engine import identify
-from hashident.models import Result
+from hashident.models import Category, Result, Signature, Strength, Tier
 from hashident.output import MAX_INPUT_CHARS, WIDTH, format_result
 from hashident.signatures import BCRYPT, MD5, MYSQL41, SIGNATURES
 
@@ -190,8 +190,6 @@ def test_wrapped_note_aligns_under_note_text():
 
 # --- Tool notes -----------------------------------------------------------------------
 
-from hashident.models import Category, Signature, Strength, Tier  # noqa: E402
-
 
 def _noted(**overrides):
     fields = dict(
@@ -230,8 +228,6 @@ def test_commands_cover_exactly_the_tools_that_support_the_format():
 
 
 # --- Notes for a hash typed with 0x in front ---------------------------------------------
-
-from hashident.commands import candidate_notes  # noqa: E402
 
 STRIP_NOTE = "Remove the leading '0x' before giving the hash to hashcat or john."
 

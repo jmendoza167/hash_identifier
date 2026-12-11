@@ -8,7 +8,7 @@ import pytest
 
 from hashident import terminal
 from hashident.cli import main
-from hashident.commands import candidate_notes, crack_commands, tool_notes
+from hashident.commands import candidate_notes, crack_commands
 from hashident.engine import identify
 from hashident.json_output import SCHEMA_VERSION
 from hashident.models import Context
@@ -31,14 +31,6 @@ CANDIDATE_KEYS = [
     "notes",
 ]
 TIP_KEYS = ["context", "top_format"]
-
-
-class FakeStdin(io.TextIOWrapper):
-    def __init__(self, data: bytes):
-        super().__init__(io.BytesIO(data), encoding="utf-8")
-
-    def isatty(self) -> bool:
-        return False
 
 
 def run(capsys, *argv):
@@ -86,7 +78,8 @@ def test_file_records_carry_path_and_line_number(capsys, tmp_path):
 
 
 def test_stdin_records_use_stdin_source(capsys, monkeypatch):
-    monkeypatch.setattr(sys, "stdin", FakeStdin(f"{MD5.example}\n{NTLM.example}\n".encode()))
+    data = io.BytesIO(f"{MD5.example}\n{NTLM.example}\n".encode())
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(data))
 
     _, out, _ = run(capsys, "--json")
 
