@@ -21,11 +21,6 @@ def full(value, context=None, show_low=False):
     return format_result(result, tips=context_tips(result), show_low=show_low)
 
 
-@pytest.fixture(autouse=True)
-def no_color_env(monkeypatch):
-    monkeypatch.delenv("NO_COLOR", raising=False)
-
-
 # --- One value -----------------------------------------------------------------------
 
 

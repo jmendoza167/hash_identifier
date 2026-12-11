@@ -20,7 +20,6 @@ class _Terminal(io.StringIO):
 @pytest.fixture(autouse=True)
 def terminal_stdin(monkeypatch):
     monkeypatch.setattr(sys, "stdin", _Terminal())
-    monkeypatch.delenv("NO_COLOR", raising=False)
 
 
 @pytest.fixture

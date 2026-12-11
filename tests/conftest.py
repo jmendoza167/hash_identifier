@@ -20,6 +20,12 @@ RARE32 = Signature(
 )
 
 
+@pytest.fixture(autouse=True)
+def no_color_env(monkeypatch):
+    """Tests start without NO_COLOR, whatever the developer's shell has."""
+    monkeypatch.delenv("NO_COLOR", raising=False)
+
+
 @pytest.fixture
 def tiered_signatures() -> tuple[Signature, ...]:
     """MD5 and NTLM (possible) plus a made-up least-possible 32-hex format."""

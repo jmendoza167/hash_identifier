@@ -25,12 +25,6 @@ def run(capsys, *argv):
     return capsys.readouterr().out
 
 
-@pytest.fixture(autouse=True)
-def no_color_env(monkeypatch):
-    """Tests start without NO_COLOR, whatever the developer's shell has."""
-    monkeypatch.delenv("NO_COLOR", raising=False)
-
-
 @pytest.fixture
 def fake_tty(monkeypatch):
     """Make the CLI believe stdout is a terminal that supports ANSI."""

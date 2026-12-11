@@ -17,11 +17,6 @@ from hashident.tips import context_tips
 BANNER_LINE = f"hashident v{__version__}"
 
 
-@pytest.fixture(autouse=True)
-def no_color_env(monkeypatch):
-    monkeypatch.delenv("NO_COLOR", raising=False)
-
-
 def run(capsys, *argv):
     code = main(list(argv))
     return code, capsys.readouterr().out

@@ -52,11 +52,6 @@ def cells(row):
     return [cell.strip() for cell in row]
 
 
-@pytest.fixture(autouse=True)
-def no_color_env(monkeypatch):
-    monkeypatch.delenv("NO_COLOR", raising=False)
-
-
 # --- Table ---------------------------------------------------------------------
 
 

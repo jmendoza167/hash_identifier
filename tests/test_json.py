@@ -53,11 +53,6 @@ def records(out):
     return [json.loads(line) for line in out.splitlines()]
 
 
-@pytest.fixture(autouse=True)
-def no_color_env(monkeypatch):
-    monkeypatch.delenv("NO_COLOR", raising=False)
-
-
 # --- Shape -------------------------------------------------------------------------
 
 
