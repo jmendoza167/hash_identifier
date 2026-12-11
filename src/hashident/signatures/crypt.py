@@ -7,51 +7,16 @@ and is recognised by its 13 characters alone.
 
 from __future__ import annotations
 
-from hashident.models import Category, Charset, Context, Signature, Strength, Tier
-from hashident.signatures._shared import B64, BASE64, LINUX, SALT, WEB, WEB_DB
+from functools import partial
 
-_P = Tier.POSSIBLE
+from hashident.models import Category, Charset, Signature, Strength
+from hashident.signatures._shared import B64, BASE64, LINUX, SALT, WEB, WEB_DB, signature
+
 _WEAK, _STRONG = Strength.WEAK, Strength.STRONG
 
 _MEMORY_HARD = "Salted and memory-hard: each guess costs memory as well as time."
 
-
-def _crypt(
-    name: str,
-    popularity: float,
-    example: str,
-    *,
-    pattern: str,
-    strength: Strength,
-    note: str,
-    prefixes: tuple[str, ...] = (),
-    length: int | None = None,
-    charset: Charset = Charset.CRYPT64,
-    summary: str = "",
-    hashcat: int | None = None,
-    john: str | None = None,
-    notes: tuple[str, ...] = (),
-    contexts: frozenset[Context] = LINUX,
-) -> Signature:
-    return Signature(
-        name=name,
-        category=Category.CRYPT,
-        tier=_P,
-        pattern=pattern,
-        length=length,
-        charset=charset,
-        prefixes=prefixes,
-        summary=summary,
-        strength=strength,
-        strength_note=note,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        notes=notes,
-        popularity=popularity,
-        contexts=contexts,
-    )
-
+_crypt = partial(signature, category=Category.CRYPT, charset=Charset.CRYPT64, contexts=LINUX)
 
 # 13 characters: a 2-character salt and an 11-character hash. The last
 # character carries only 4 bits, so it is one of 16 of the 64 characters;

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from hashident.models import Charset, Context
+from typing import Any
+
+from hashident.models import Charset, Context, Signature, Tier
 
 B64 = Charset.CRYPT64.char_class  # crypt(3) base64 alphabet
 SALT = r"[^$:\s]"  # crypt salts may hold any character except these
@@ -16,6 +18,30 @@ SALTED_ONCE = "Salted, but one round of a fast hash: the salt stops lookup table
 def hex_chars(length: int) -> str:
     """A pattern for exactly ``length`` hex characters of either case."""
     return f"{Charset.HEX.char_class}{{{length}}}"
+
+
+def signature(
+    name: str,
+    popularity: float,
+    example: str,
+    *,
+    note: str,
+    tier: Tier = Tier.POSSIBLE,
+    hashcat: int | None = None,
+    john: str | None = None,
+    **fields: Any,
+) -> Signature:
+    """A ``Signature``, with short names for the fields nearly every entry sets."""
+    return Signature(
+        name=name,
+        popularity=popularity,
+        example=example,
+        strength_note=note,
+        tier=tier,
+        hashcat_mode=hashcat,
+        john_format=john,
+        **fields,
+    )
 
 
 WEB_DB = frozenset({Context.WEB, Context.DB})

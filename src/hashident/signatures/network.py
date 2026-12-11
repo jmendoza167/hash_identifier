@@ -6,58 +6,17 @@ Captured authentication exchanges are long lines with a fixed layout or a
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from functools import partial
 
-from hashident.models import Category, Charset, Context, Signature, Strength, Tier
+from hashident.models import Category, Charset, Signature, Strength
 from hashident.signatures import _examples
-from hashident.signatures._shared import B64, WINDOWS
+from hashident.signatures._shared import B64, WINDOWS, signature
 
-_P = Tier.POSSIBLE
 _WEAK, _MODERATE, _STRONG = Strength.WEAK, Strength.MODERATE, Strength.STRONG
 
 _HEX = Charset.HEX.char_class
 
-
-def _net(
-    name: str,
-    popularity: float,
-    example: str,
-    *,
-    pattern: str,
-    strength: Strength,
-    note: str,
-    length: int | None = None,
-    charset: Charset = Charset.MIXED,
-    prefixes: tuple[str, ...] = (),
-    structure: str | None = None,
-    summary: str = "",
-    hashcat: int | None = None,
-    john: str | None = None,
-    notes: tuple[str, ...] = (),
-    contexts: frozenset[Context] = frozenset(),
-    validator: Callable[[str], bool] | None = None,
-) -> Signature:
-    return Signature(
-        name=name,
-        category=Category.APPLICATION,
-        tier=_P,
-        pattern=pattern,
-        length=length,
-        charset=charset,
-        prefixes=prefixes,
-        structure=structure,
-        summary=summary,
-        strength=strength,
-        strength_note=note,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        notes=notes,
-        popularity=popularity,
-        contexts=contexts,
-        validator=validator,
-    )
-
+_net = partial(signature, category=Category.APPLICATION)
 
 # --- Cisco --------------------------------------------------------------------
 # Type 5 is md5crypt, in the crypt module.

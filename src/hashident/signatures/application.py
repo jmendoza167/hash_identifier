@@ -6,7 +6,9 @@ Databases are in ``databases`` and network devices and protocols in
 
 from __future__ import annotations
 
-from hashident.models import Category, Charset, Context, Signature, Strength, Tier
+from functools import partial
+
+from hashident.models import Category, Charset, Signature, Strength, Tier
 from hashident.signatures._shared import (
     B64,
     BASE64,
@@ -15,61 +17,21 @@ from hashident.signatures._shared import (
     WEB,
     WINDOWS,
     hex_chars,
+    signature,
 )
 from hashident.signatures.crypt import ARGON2, BCRYPT
 
-_P, _L = Tier.POSSIBLE, Tier.LEAST_POSSIBLE
 _WEAK, _MODERATE, _STRONG = Strength.WEAK, Strength.MODERATE, Strength.STRONG
 
 _PHPASS_NOTE = "Salted, with a few thousand MD5 rounds: slower than raw MD5, still GPU-friendly."
 
-
-def _app(
-    name: str,
-    tier: Tier,
-    popularity: float,
-    example: str,
-    *,
-    strength: Strength,
-    note: str,
-    pattern: str = "",
-    length: int | None = None,
-    charset: Charset = Charset.HEX,
-    prefixes: tuple[str, ...] = (),
-    structure: str | None = None,
-    summary: str = "",
-    hashcat: int | None = None,
-    john: str | None = None,
-    notes: tuple[str, ...] = (),
-    contexts: frozenset[Context] = frozenset(),
-) -> Signature:
-    return Signature(
-        name=name,
-        category=Category.APPLICATION,
-        tier=tier,
-        pattern=pattern,
-        length=length,
-        charset=charset,
-        prefixes=prefixes,
-        structure=structure,
-        summary=summary,
-        strength=strength,
-        strength_note=note,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        notes=notes,
-        popularity=popularity,
-        contexts=contexts,
-    )
-
+_app = partial(signature, category=Category.APPLICATION, charset=Charset.HEX)
 
 # --- phpass: $P$ (WordPress and others) and $H$ (phpBB3) ------------------------
 # A cost character, an 8-character salt and a 22-character hash.
 
 WORDPRESS = _app(
     "WordPress (phpass)",
-    _P,
     60,
     "$P$9d2OMJEOHyPg11MeSv46hashcatG.F1",
     pattern=rf"\$P\${B64}{{31}}",
@@ -86,7 +48,6 @@ WORDPRESS = _app(
 
 PHPBB3 = _app(
     "phpBB3 (phpass)",
-    _P,
     60,
     "$H$984478476IagS59wHZvyQMArzfx58u.",
     pattern=rf"\$H\${B64}{{31}}",
@@ -105,9 +66,9 @@ PHPBB3 = _app(
 # so the example is a placeholder with the right shape.
 WORDPRESS_HMAC = _app(
     "MD5(HMAC(Wordpress))",
-    _L,
     12,
     "3f2a9c5d7e1b4a6088c0d1e2f3a4b5c6",
+    tier=Tier.LEAST_POSSIBLE,
     length=32,
     strength=_WEAK,
     note="A keyed MD5: as fast to guess as MD5 once the key is known.",
@@ -119,7 +80,6 @@ WORDPRESS_HMAC = _app(
 # Without the salt it cannot be told from any other salted MD5.
 JOOMLA = _app(
     "Joomla",
-    _P,
     60,
     "19e0e8d91c722e7091ca7a6a6fb0f4fa:54718031842521651757785603028777",
     pattern=rf"{hex_chars(32)}:[0-9A-Za-z]{{16}}(?:[0-9A-Za-z]{{16}})?",
@@ -138,7 +98,6 @@ JOOMLA = _app(
 
 DJANGO_SHA1 = _app(
     "Django SHA-1",
-    _P,
     40,
     "sha1$fe76b$02d5916550edf7fc8c886f044887f4b1abf9b013",
     pattern=rf"sha1\$[^$\s]*\${hex_chars(40)}",
@@ -152,7 +111,6 @@ DJANGO_SHA1 = _app(
 
 DJANGO_SHA256 = _app(
     "Django SHA-256",
-    _P,
     30,
     "sha256$fe76b$3cf18d7e96a945e53d51a2e62a742eb95297bfd373518dcdff1133d54268dcee",
     pattern=rf"sha256\$[^$\s]*\${hex_chars(64)}",
@@ -165,7 +123,6 @@ DJANGO_SHA256 = _app(
 
 DJANGO_SHA384 = _app(
     "Django SHA-384",
-    _P,
     20,
     (
         "sha384$fe76b$a77a0b1f30d4bbf195646e4e3a8dd28026c56467f54f12c9"
@@ -181,7 +138,6 @@ DJANGO_SHA384 = _app(
 
 DJANGO_PBKDF2 = _app(
     "Django PBKDF2-SHA256",
-    _P,
     80,
     "pbkdf2_sha256$20000$H0dPx8NeajVu$GiC4k5kqbbR9qWBlsRgDywNqC2vd9kqfk7zdorEnNas=",
     pattern=rf"pbkdf2_sha256\$[0-9]+\$[^$\s]+\${BASE64}{{43}}=",
@@ -198,7 +154,6 @@ DJANGO_PBKDF2 = _app(
 
 DJANGO_BCRYPT = _app(
     "Django bcrypt",
-    _P,
     60,
     "bcrypt$" + BCRYPT.example,
     pattern=rf"bcrypt\${BCRYPT.pattern}",
@@ -216,7 +171,6 @@ DJANGO_BCRYPT = _app(
 
 DJANGO_BCRYPT_SHA256 = _app(
     "Django bcrypt-SHA256",
-    _P,
     60,
     "bcrypt_sha256$$2b$10$FxDtpTNaL303lLcWtd6LFO2U6Gc63VJ07qycHcfqbQQ71GhO/qSzu",
     pattern=rf"bcrypt_sha256\${BCRYPT.pattern}",
@@ -231,7 +185,6 @@ DJANGO_BCRYPT_SHA256 = _app(
 
 DJANGO_ARGON2 = _app(
     "Django Argon2",
-    _P,
     60,
     "argon2" + ARGON2.example,
     pattern=rf"argon2{ARGON2.pattern}",
@@ -255,7 +208,6 @@ _ANY = "[!-~]"  # a printable character; these salts may hold a ':'
 
 DRUPAL7 = _app(
     "Drupal 7",
-    _P,
     60,
     "$S$C33783772bRXEx1aCsvY.dqgaaSu76XmVlKrW9Qu8IQlvxHlmzLf",
     pattern=rf"\$S\${B64}{{52}}",
@@ -274,7 +226,6 @@ DRUPAL7 = _app(
 def _forum(name, salt, popularity, example, *, summary, hashcat, john) -> Signature:
     return _app(
         name,
-        _P,
         popularity,
         example,
         pattern=rf"{hex_chars(32)}:{salt}",
@@ -333,7 +284,6 @@ MYBB_IPB = _forum(
 # encodes to something starting with "eyJ".
 JWT = _app(
     "JWT",
-    _P,
     80,
     (
         "eyJhbGciOiJIUzI1NiJ9.eyIzNDM2MzQyMCI6NTc2ODc1NDd9."
@@ -355,7 +305,6 @@ JWT = _app(
 
 SAM = _app(
     "SAM (LM:NT)",
-    _P,
     65,
     "299bd128c1101fd6aad3b435b51404ee:b4b9b02e6f09a9bd760f388b67351e2b",
     pattern=rf"{hex_chars(32)}:{hex_chars(32)}",
@@ -378,7 +327,6 @@ SAM = _app(
 _NO_PASSWORD = r"NO PASSWORD\*{21}"
 PWDUMP = _app(
     "pwdump",
-    _P,
     70,
     "Administrator:500:299bd128c1101fd6aad3b435b51404ee:b4b9b02e6f09a9bd760f388b67351e2b:::",
     pattern=(
@@ -402,7 +350,6 @@ PWDUMP = _app(
 # username is the salt, so without it this is one more guess for 32 hex.
 DCC = _app(
     "Domain Cached Credentials",
-    _P,
     30,
     "4dd8965d1d476fa0d026722989a6b772:3060147285011",
     pattern=rf"{hex_chars(32)}(?P<structure>:{COLON_FIELD})?",
@@ -417,7 +364,6 @@ DCC = _app(
 
 DCC2 = _app(
     "Domain Cached Credentials 2",
-    _P,
     60,
     "$DCC2$10240#tom#e4e938d12fe5974dc42a90120bd9c90f",
     pattern=rf"\$DCC2\$[0-9]+#[^#\s]+#{hex_chars(32)}",
@@ -432,9 +378,9 @@ DCC2 = _app(
 
 RADMIN2 = _app(
     "RAdmin v2.x",
-    _L,
     18,
     "22527bee5c29ce95373c4e0f359f079b",
+    tier=Tier.LEAST_POSSIBLE,
     length=32,
     summary="MD5 of the password padded to 100 bytes",
     strength=_WEAK,
@@ -452,9 +398,9 @@ RADMIN2 = _app(
 # given a prefix: "0x" in front of hex is far too common to pin a format down.
 LINEAGE2_C4 = _app(
     "Lineage II C4",
-    _L,
     10,
     "0x6b3e2c9a1f4d8705b2c1e09f7a6d5c4b",
+    tier=Tier.LEAST_POSSIBLE,
     pattern=rf"0x{hex_chars(32)}",
     length=34,
     strength=_WEAK,
@@ -463,9 +409,9 @@ LINEAGE2_C4 = _app(
 
 MANGOS = _app(
     "SHA-1(MaNGOS)",
-    _L,
     12,
     "4f65fa6d23df9c6308babc1ae87c0e7dbef4764b",
+    tier=Tier.LEAST_POSSIBLE,
     length=40,
     summary="sha1(upper($user):upper($pass))",
     strength=_WEAK,

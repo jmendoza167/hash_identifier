@@ -7,51 +7,15 @@ MSSQL hash is pinned by them and other hex with ``0x`` in front is not.
 
 from __future__ import annotations
 
-from hashident.models import Category, Charset, Signature, Strength, Tier
-from hashident.signatures import _examples
-from hashident.signatures._shared import BASE64, DB, SALTED_ONCE, hex_chars
+from functools import partial
 
-_P = Tier.POSSIBLE
+from hashident.models import Category, Charset, Signature, Strength
+from hashident.signatures import _examples
+from hashident.signatures._shared import BASE64, DB, SALTED_ONCE, hex_chars, signature
+
 _WEAK, _MODERATE, _STRONG = Strength.WEAK, Strength.MODERATE, Strength.STRONG
 
-
-def _db(
-    name: str,
-    popularity: float,
-    example: str,
-    *,
-    strength: Strength,
-    note: str,
-    pattern: str = "",
-    length: int | None = None,
-    charset: Charset = Charset.HEX,
-    prefixes: tuple[str, ...] = (),
-    structure: str | None = None,
-    summary: str = "",
-    hashcat: int | None = None,
-    john: str | None = None,
-    notes: tuple[str, ...] = (),
-) -> Signature:
-    return Signature(
-        name=name,
-        category=Category.APPLICATION,
-        tier=_P,
-        pattern=pattern,
-        length=length,
-        charset=charset,
-        prefixes=prefixes,
-        structure=structure,
-        summary=summary,
-        strength=strength,
-        strength_note=note,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        notes=notes,
-        popularity=popularity,
-        contexts=DB,
-    )
-
+_db = partial(signature, category=Category.APPLICATION, charset=Charset.HEX, contexts=DB)
 
 # --- MySQL --------------------------------------------------------------------
 
