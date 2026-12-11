@@ -34,7 +34,7 @@ def no_color_env(monkeypatch):
 @pytest.fixture
 def fake_tty(monkeypatch):
     """Make the CLI believe stdout is a terminal that supports ANSI."""
-    monkeypatch.setattr(terminal, "_isatty", lambda stream: True)
+    monkeypatch.setattr(terminal, "is_terminal", lambda stream: True)
     monkeypatch.setattr(terminal, "enable_windows_ansi", lambda stream: True)
 
 

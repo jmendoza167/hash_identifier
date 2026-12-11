@@ -196,7 +196,7 @@ def test_input_is_the_value_as_received(capsys):
 
 
 def test_json_is_never_colored(capsys, monkeypatch):
-    monkeypatch.setattr(terminal, "_isatty", lambda stream: True)
+    monkeypatch.setattr(terminal, "is_terminal", lambda stream: True)
     monkeypatch.setattr(terminal, "enable_windows_ansi", lambda stream: True)
 
     _, out, _ = run(capsys, "--json", "--color", "always", MD5.example, "hello world")

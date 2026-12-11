@@ -27,6 +27,8 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import BinaryIO, TextIO
 
+from hashident.terminal import is_terminal
+
 STDIN = "-"
 ARGUMENT_SOURCE = "argument"
 STDIN_SOURCE = "<stdin>"
@@ -66,7 +68,7 @@ def gather(values: Sequence[str], file: str | None = None) -> Iterator[InputItem
     Errors while reading raise ``InputError`` during iteration.
     """
     if file is None and not values:
-        if not _is_piped(sys.stdin):
+        if sys.stdin is None or is_terminal(sys.stdin):
             return None
         file = STDIN
     if file is None:
@@ -85,16 +87,6 @@ def _items(values: Sequence[str], source: str, lines: Iterator[str]) -> Iterator
                 yield InputItem(value, source, number)
     except OSError as exc:
         raise InputError(_cannot_read(source, exc)) from exc
-
-
-def _is_piped(stream: TextIO | None) -> bool:
-    """Whether ``stream`` exists and is not a terminal (a pipe or a file)."""
-    if stream is None:
-        return False
-    try:
-        return not stream.isatty()
-    except (AttributeError, ValueError):  # no isatty, or stream closed
-        return False
 
 
 def _open_lines(file: str) -> tuple[str, Iterator[str]]:

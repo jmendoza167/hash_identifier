@@ -31,18 +31,14 @@ def use_color(mode: str, stream: TextIO, environ: Mapping[str, str]) -> bool:
     if mode == "always":
         # Not a terminal (e.g. piped into `less -R`): emit codes as asked.
         # A Windows console that cannot do ANSI still gets plain text.
-        return enable_windows_ansi(stream) if _isatty(stream) else True
+        return enable_windows_ansi(stream) if is_terminal(stream) else True
     if environ.get("NO_COLOR"):
         return False
-    return _isatty(stream) and enable_windows_ansi(stream)
+    return is_terminal(stream) and enable_windows_ansi(stream)
 
 
 def is_terminal(stream: TextIO) -> bool:
     """Whether ``stream`` is a terminal, as opposed to a pipe or a file."""
-    return _isatty(stream)
-
-
-def _isatty(stream: TextIO) -> bool:
     try:
         return stream.isatty()
     except (AttributeError, ValueError):  # no isatty, or stream closed
