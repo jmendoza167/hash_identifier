@@ -90,6 +90,19 @@ def test_ctrl_c_during_a_batch_ends_quietly(capsys, monkeypatch):
     assert capsys.readouterr().err == ""
 
 
+def test_options_may_come_between_hashes(capsys):
+    assert main([MD5_HASH, "--show-modes", BCRYPT_HASH]) == 0
+
+    out = capsys.readouterr().out
+    assert "== arg 1 =" in out
+    assert "(hashcat 3200 | john bcrypt)" in out
+
+
+def test_everything_after_a_double_dash_is_a_hash(capsys):
+    assert main([MD5_HASH, "--", "-v"]) == 3
+    assert "HASH: -v" in capsys.readouterr().out
+
+
 # --- Step 9: --from -----------------------------------------------------------
 
 from hashident.models import Context  # noqa: E402
