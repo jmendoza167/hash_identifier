@@ -1,5 +1,8 @@
 """Smoke tests for the hashident command-line interface."""
 
+import subprocess
+import sys
+
 import pytest
 
 from hashident import __version__
@@ -64,6 +67,17 @@ def test_help_explains_quoting_hashes_with_dollar_signs(capsys):
     assert "PowerShell and bash" in out
     assert "hashident '$2a$05$" in out
     assert all(len(line) <= 80 for line in out.splitlines())
+
+
+def test_a_closed_output_pipe_ends_quietly(tmp_path):
+    hashes = tmp_path / "hashes.txt"
+    hashes.write_text("8743b52063cd84097a65d1633f5c74f5\n" * 2000, encoding="utf-8")
+    command = [sys.executable, "-m", "hashident.cli", "-f", str(hashes)]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        process.stdout.readline()
+        process.stdout.close()
+        assert process.stderr.read() == b""
+    assert process.returncode == 141
 
 
 # --- Step 9: --from -----------------------------------------------------------

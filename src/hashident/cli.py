@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import errno
 import functools
 import itertools
 import os
@@ -78,6 +79,7 @@ EXIT_ALL_MATCHED = 0
 EXIT_NONE_MATCHED = 1
 EXIT_ERROR = 2
 EXIT_SOME_MATCHED = 3
+EXIT_BROKEN_PIPE = 141  # what a shell reports for a program ended by SIGPIPE
 
 # Help and errors are always plain: argparse decides on its own color (3.14+)
 # before --color is parsed, so it could not honour our flags anyway.
@@ -194,7 +196,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.json:
             # Checked before use_color, which may change the console's mode.
             _print_json(analysed)
-            return tally.exit_status()
+            return _finish(tally)
 
         style = Styler(enabled=use_color(args.color, sys.stdout, os.environ))
         if not args.no_banner and is_terminal(sys.stdout):
@@ -206,9 +208,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             _print_compact(analysed, CompactTable(_positions(args), style))
         else:
             _print_blocks(analysed, _renderer(args, style), several=several)
-        return tally.exit_status()
+        return _finish(tally)
     except InputError as exc:
         return _fail(parser, str(exc))
+    except OSError as exc:
+        if exc.errno not in (errno.EPIPE, errno.EINVAL):
+            raise
+        # The reader of our output left early, e.g. `| head`; Windows may say
+        # EINVAL for that. Python flushes stdout once more at exit, so point
+        # it somewhere that still works.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return EXIT_BROKEN_PIPE
 
 
 _Render = Callable[[Result, "tuple[ContextTip, ...]"], str]
@@ -266,6 +276,12 @@ class _Tally:
         if not self.unmatched:
             return EXIT_ALL_MATCHED
         return EXIT_SOME_MATCHED if self.matched else EXIT_NONE_MATCHED
+
+
+def _finish(tally: _Tally) -> int:
+    """Flush now, while ``main`` can still handle a closed pipe."""
+    sys.stdout.flush()
+    return tally.exit_status()
 
 
 def _analyse(items: Iterable[InputItem], context: str | None, tally: _Tally) -> _Analysed:

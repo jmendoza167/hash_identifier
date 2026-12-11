@@ -725,6 +725,7 @@ extract from files.
 | 1 | No hash matched |
 | 2 | Invalid arguments, or input that cannot be read or contains no hashes |
 | 3 | Some hashes matched and some did not |
+| 141 | The program reading the output stopped early, as in `hashident ... \| head` |
 
 The codes are the same in every view and with `--json`.
 
