@@ -73,7 +73,8 @@ Exit status:
   0  every hash matched a known format (also after interactive mode)
   1  none did
   3  some did and some did not
-  2  invalid arguments, or input that cannot be read or has no hashes"""
+  2  invalid arguments, or input that cannot be read or has no hashes
+  130 or 141  stopped early, by Ctrl+C or by a closed output pipe"""
 
 EXIT_ALL_MATCHED = 0
 EXIT_NONE_MATCHED = 1

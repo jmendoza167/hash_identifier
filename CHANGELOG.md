@@ -4,6 +4,25 @@ All notable changes to hashident are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Batches are identified 3 to 4 times faster, and a very long line no longer
+  takes quadratic time to read.
+- The reason for a Kerberos match names the whole marker, such as
+  `$krb5tgs$23$`.
+
+### Fixed
+
+- A user name with two dollar signs in a pwdump or NetNTLM line is no longer
+  reported as a format prefix. Control characters in it could reach the
+  terminal.
+- Options can come between hashes: `hashident HASH --show-modes HASH`.
+- Closing the output early (`hashident -f big.txt | head`) and Ctrl+C during a
+  batch no longer print a traceback. The exit status is 141 or 130.
+- With no standard input at all, hashident prints its help instead of failing.
+
 ## [0.2.0] - 2026-11-16
 
 ### Added
