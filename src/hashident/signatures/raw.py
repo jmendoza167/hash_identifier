@@ -7,8 +7,10 @@ how the formats of one length are presented: see ``hashident.signatures``.
 
 from __future__ import annotations
 
-from hashident.models import Category, Charset, Context, Signature, Strength, Tier
-from hashident.signatures._shared import BASE64, WEB_DB
+from typing import Any
+
+from hashident.models import Category, Charset, Signature, Strength, Tier
+from hashident.signatures._shared import BASE64, WEB_DB, WINDOWS, signature
 
 _P, _L = Tier.POSSIBLE, Tier.LEAST_POSSIBLE
 _WEAK, _MODERATE = Strength.WEAK, Strength.MODERATE
@@ -23,45 +25,25 @@ _BLAKE2_PREFIX = "For hashcat, put '$BLAKE2$' in front of the hash."
 
 
 def _raw(
-    name: str,
-    length: int,
-    tier: Tier,
-    popularity: float,
-    example: str,
-    *,
-    strength: Strength,
-    note: str,
-    hashcat: int | None = None,
-    john: str | None = None,
-    summary: str = "",
-    notes: tuple[str, ...] = (),
-    contexts: frozenset[Context] = frozenset(),
+    name: str, length: int, tier: Tier, popularity: float, example: str, **fields: Any
 ) -> Signature:
     """One raw hex digest of ``length`` characters."""
-    return Signature(
-        name=name,
+    return signature(
+        name,
+        popularity,
+        example,
         category=Category.RAW,
         tier=tier,
         length=length,
         charset=Charset.HEX,
-        summary=summary,
-        strength=strength,
-        strength_note=note,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        notes=notes,
-        popularity=popularity,
-        contexts=contexts,
+        **fields,
     )
 
 
 def _haval(bits: int, popularity: float, example: str, first_mode: int, john: str | None = None):
     notes = [_HAVAL_PASSES.format(first_mode, first_mode + 1, first_mode + 2)]
-    if john == "haval-128-4":
-        notes.append("John's haval-128-4 format covers the 4 pass variant only.")
-    if john == "haval-256-3":
-        notes.append("John's haval-256-3 format covers the 3 pass variant only.")
+    if john:  # the name ends in the number of passes, e.g. haval-128-4
+        notes.append(f"John's {john} format covers the {john[-1]} pass variant only.")
     return _raw(
         f"HAVAL-{bits}",
         bits // 4,
@@ -126,7 +108,7 @@ NTLM = _raw(
     note="Unsalted MD4 of the password: even faster to crack than MD5.",
     hashcat=1000,
     john="nt",
-    contexts=frozenset({Context.WINDOWS}),
+    contexts=WINDOWS,
 )
 
 # The LM hash of "hashcat": Hashcat's mode 3000 example (one 16-character
@@ -143,7 +125,7 @@ LM = _raw(
     note="Uppercased and split into two 7-character DES halves: cracked in seconds.",
     hashcat=3000,
     john="lm",
-    contexts=frozenset({Context.WINDOWS}),
+    contexts=WINDOWS,
 )
 
 MD4 = _raw(
@@ -611,18 +593,17 @@ STREEBOG512 = _raw(
 
 
 def _base64(name: str, characters: int, padding: str, example: str, strength: Strength, note: str):
-    return Signature(
-        name=name,
+    return signature(
+        name,
+        40,
+        example,
         category=Category.RAW,
-        tier=_P,
         pattern=rf"{BASE64}{{{characters}}}{padding}",
         length=characters + len(padding),
         charset=Charset.BASE64,
         summary="the raw digest in base64",
         strength=strength,
-        strength_note=note,
-        example=example,
-        popularity=40,
+        note=note,
     )
 
 

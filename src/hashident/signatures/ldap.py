@@ -7,41 +7,28 @@ case-sensitive.
 
 from __future__ import annotations
 
-from hashident.models import Category, Charset, Signature, Strength, Tier
-from hashident.signatures._shared import BASE64, SALTED_ONCE
+from typing import Any
+
+from hashident.models import Category, Charset, Signature, Strength
+from hashident.signatures._shared import BASE64, SALTED_ONCE, signature
 
 _WEAK, _MODERATE = Strength.WEAK, Strength.MODERATE
 
 _UNSALTED = "One unsalted round of a fast hash."
 
 
-def _ldap(
-    scheme: str,
-    example: str,
-    *,
-    encoded: str,
-    strength: Strength,
-    note: str,
-    summary: str,
-    hashcat: int | None = None,
-    john: str | None = None,
-) -> Signature:
+def _ldap(scheme: str, example: str, *, encoded: str, **fields: Any) -> Signature:
     """``{SCHEME}`` in either case, then ``encoded``: a pattern for the base64."""
     tag = "{" + scheme + "}"
-    return Signature(
-        name=f"LDAP {tag}",
+    return signature(
+        f"LDAP {tag}",
+        60,
+        example,
         category=Category.APPLICATION,
-        tier=Tier.POSSIBLE,
         pattern=rf"(?i:\{{{scheme}\}}){encoded}",
         charset=Charset.BASE64,
         prefixes=(tag, tag.lower()),
-        summary=summary,
-        strength=strength,
-        strength_note=note,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        popularity=60,
+        **fields,
     )
 
 

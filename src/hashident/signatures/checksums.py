@@ -9,7 +9,10 @@ always shape matches.
 
 from __future__ import annotations
 
+from typing import Any
+
 from hashident.models import Category, Charset, Signature, Strength, Tier
+from hashident.signatures._shared import signature
 
 _P, _L = Tier.POSSIBLE, Tier.LEAST_POSSIBLE
 
@@ -17,32 +20,20 @@ _NOTE = "A checksum, not a password hash: it only catches errors and is trivial 
 
 
 def _checksum(
-    name: str,
-    length: int,
-    tier: Tier,
-    popularity: float,
-    example: str,
-    *,
-    summary: str = "",
-    hashcat: int | None = None,
-    john: str | None = None,
-    notes: tuple[str, ...] = (),
+    name: str, length: int, tier: Tier, popularity: float, example: str, **fields: Any
 ) -> Signature:
     """One checksum written as ``length`` hex characters."""
-    return Signature(
-        name=name,
+    return signature(
+        name,
+        popularity,
+        example,
         category=Category.CHECKSUM,
         tier=tier,
         length=length,
         charset=Charset.HEX,
-        summary=summary,
         strength=Strength.WEAK,
-        strength_note=_NOTE,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        notes=notes,
-        popularity=popularity,
+        note=_NOTE,
+        **fields,
     )
 
 

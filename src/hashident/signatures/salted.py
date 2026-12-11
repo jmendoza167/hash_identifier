@@ -14,8 +14,10 @@ a raw digest, so they are always least possible.
 
 from __future__ import annotations
 
+from typing import Any
+
 from hashident.models import Category, Charset, Signature, Strength, Tier
-from hashident.signatures._shared import COLON_FIELD, SALTED_ONCE, hex_chars
+from hashident.signatures._shared import COLON_FIELD, SALTED_ONCE, hex_chars, signature
 
 _P, _L = Tier.POSSIBLE, Tier.LEAST_POSSIBLE
 _WEAK, _MODERATE = Strength.WEAK, Strength.MODERATE
@@ -38,27 +40,21 @@ def _salted(
     popularity: float,
     example: str,
     *,
-    strength: Strength,
     note: str = SALTED_ONCE,
-    hashcat: int | None = None,
-    john: str | None = None,
-    notes: tuple[str, ...] = (),
+    **fields: Any,
 ) -> Signature:
     """A digest of ``hex_length`` hex characters, then an optional ``:salt``."""
-    return Signature(
-        name=name,
+    return signature(
+        name,
+        popularity,
+        example,
         category=Category.SALTED,
         tier=tier,
         pattern=rf"{hex_chars(hex_length)}(?P<structure>:{COLON_FIELD})?",
         charset=Charset.HEX,
         structure="hash:salt",
-        strength=strength,
-        strength_note=note,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        notes=notes,
-        popularity=popularity,
+        note=note,
+        **fields,
     )
 
 
@@ -112,27 +108,20 @@ def _hmac(
 
 
 def _nested(
-    name: str,
-    hex_length: int,
-    popularity: float,
-    example: str,
-    *,
-    hashcat: int,
-    john: str | None = None,
+    name: str, hex_length: int, popularity: float, example: str, **tools: Any
 ) -> Signature:
     """A hash of a hash, with no salt: the same shape as a raw digest."""
-    return Signature(
-        name=name,
+    return signature(
+        name,
+        popularity,
+        example,
         category=Category.SALTED,
         tier=_L,
         length=hex_length,
         charset=Charset.HEX,
         strength=_WEAK,
-        strength_note=_NESTED_NOTE,
-        example=example,
-        hashcat_mode=hashcat,
-        john_format=john,
-        popularity=popularity,
+        note=_NESTED_NOTE,
+        **tools,
     )
 
 
