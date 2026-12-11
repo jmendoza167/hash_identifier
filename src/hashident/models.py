@@ -58,8 +58,6 @@ class Charset(Enum):
     """The alphabet a format's digest is written in."""
 
     HEX = "hex"  # either case
-    HEX_LOWER = "hex_lower"
-    HEX_UPPER = "hex_upper"
     BASE64 = "base64"  # standard alphabet, without padding
     CRYPT64 = "crypt64"  # the ./0-9A-Za-z alphabet of crypt(3)
     MIXED = "mixed"  # several alphabets, or none in particular
@@ -72,8 +70,6 @@ class Charset(Enum):
 
 _CHAR_CLASSES = {
     Charset.HEX: "[0-9a-fA-F]",
-    Charset.HEX_LOWER: "[0-9a-f]",
-    Charset.HEX_UPPER: "[0-9A-F]",
     Charset.BASE64: "[A-Za-z0-9+/]",
     Charset.CRYPT64: "[./0-9A-Za-z]",
 }

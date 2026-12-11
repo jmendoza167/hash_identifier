@@ -135,8 +135,6 @@ def test_pattern_is_derived_from_length_and_charset():
 @pytest.mark.parametrize(
     ("charset", "example", "rejected"),
     [
-        (Charset.HEX_LOWER, "0a1b2c3d", "0A1B2C3D"),
-        (Charset.HEX_UPPER, "0A1B2C3D", "0a1b2c3d"),
         (Charset.BASE64, "aZ09+/aZ", "aZ09._aZ"),
         (Charset.CRYPT64, "aZ09./aZ", "aZ09+=aZ"),
     ],
